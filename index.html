@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ca">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jocs · Step Quiz</title>
+    <meta name="description" content="Sis jocs de matemàtiques per a una, dues o tres persones: amb punts, sense rellotge i amb un repte del dia igual per a tothom.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/jocs.css?v=43816330">
+</head>
+<body>
+    <main id="portada" class="portada">
+        <div class="lateral">
+            <h1>Jocs</h1>
+            <section class="dia" aria-labelledby="dia-titol">
+                <h2 id="dia-titol">Repte del dia</h2>
+                <p id="dia-data"></p>
+                <ol id="dia-llista"></ol>
+                <div id="dia-total" class="total"></div>
+            </section>
+            <p class="peu">Material de Step Quiz · contingut CC BY-NC-SA 4.0, codi MIT. No s’envia res enlloc: els punts es queden en aquest navegador.</p>
+        </div>
+        <nav id="graella" class="graella" aria-label="Els sis jocs"></nav>
+    </main>
+
+    <section id="joc" class="joc" hidden>
+        <header class="barra">
+            <a class="torna" href="#">‹ Jocs</a>
+            <h1 id="nom"></h1>
+            <div id="modes" class="modes" role="group" aria-label="Com vols jugar"></div>
+            <div id="marca" class="marca"></div>
+        </header>
+        <div id="tauler" class="tauler"></div>
+        <p id="diu" class="diu" role="status"></p>
+        <div id="accions" class="accions"></div>
+    </section>
+
+    <svg id="ns" class="sr" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <script src="js/motor/base.js?v=10dfcc6a"></script>
+    <script src="js/motor/talla.js?v=6a5ac4ea"></script>
+    <script src="js/motor/palanca.js?v=281f7dd3"></script>
+    <script src="js/motor/forat.js?v=c30dfe29"></script>
+    <script src="js/motor/rajoles.js?v=701226bd"></script>
+    <script src="js/motor/porta.js?v=51d701c1"></script>
+    <script src="js/motor/plega.js?v=88b98e91"></script>
+    <script src="js/ui/textos.js?v=58774e29"></script>
+    <script src="js/ui/textos-porta.js?v=eb75ce07"></script>
+    <script src="js/ui/comu.js?v=a8611164"></script>
+    <script src="js/ui/talla.js?v=28717dec"></script>
+    <script src="js/ui/palanca.js?v=c05faffb"></script>
+    <script src="js/ui/forat.js?v=79a9fb43"></script>
+    <script src="js/ui/rajoles.js?v=e2d40c64"></script>
+    <script src="js/ui/porta.js?v=24ac2ff2"></script>
+    <script src="js/ui/plega.js?v=aeb9c147"></script>
+    <script src="js/ui/app.js?v=42529846"></script>
+</body>
+</html>
