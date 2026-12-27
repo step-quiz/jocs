@@ -30,7 +30,7 @@ The home page is a mosaic with one drawing per game and the daily list with the 
 
 ### Talla i tria (`js/motor/talla.js`)
 
-Cut a figure with one straight line into two parts with the same area. Score `100 − 10 · d`, where d is how far the worst part is from 50 %; 100 only if d < 0,05.
+Cut a figure with one straight line into two parts with the same area. Score `100 − 10 · d`, where d is how far the worst part is from 50 %; 100 only if the areas are equal.
 
 - Families: `paral`, `triangle`, `trapezi`, `peces` (two rectangles stuck together), `forat` (rectangle with a hole), `zeta` (central symmetry), `dues` (two separate
   figures, one cut), `lliure` (irregular, no shortcut). The ends of the cut snap to half units and `claus` holds the points that give an exact cut: there is always one, except in `lliure`.
@@ -74,6 +74,7 @@ A doorkeeper with some rules; figures or numbers arrive, say something and you d
 - Alone: a new rule each night up to three, figures and numbers alternate, three errors. Daily: 5 nights of 5 visitors, 20 points each.
 - Teams: each person judges one rule and all of them have to be right.
 - Small marks for equal sides, little squares for right angles: nothing has to be guessed by eye.
+- `fora` in a rule lists the figures that never come with it because the case is debatable: a circle has no sides, and an angle of more than 180° is not obtuse.
 
 ### Plega i forada (`js/motor/plega.js`)
 

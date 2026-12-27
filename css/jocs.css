@@ -443,8 +443,25 @@ button {
 .j-porta .accions:empty {
     display: none;
 }
+/* el primer missatge és el més llarg: amb més línies de reserva, el tauler no es mou quan canvia */
+.j-porta .diu {
+    min-height: calc(4.05em + 8px);
+}
 .j-porta .diu:has(+ .accions:empty) {
+    min-height: calc(4.05em + 14px);
     padding-bottom: 14px;
+}
+@media (max-width: 1100px) {
+    .j-forat .diu {
+        min-height: calc(4.05em + 8px);
+    }
+}
+@media (max-width: 760px) {
+    .j-porta .diu,
+    .j-porta .diu:has(+ .accions:empty),
+    .j-forat .diu {
+        min-height: calc(6.75em + 8px);
+    }
 }
 @media (max-width: 1100px) {
     .marca .rec {

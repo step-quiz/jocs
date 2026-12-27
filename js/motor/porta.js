@@ -184,24 +184,24 @@
     const divisors = n => Array.from({ length: n }, (_, i) => i + 1).filter(d => n % d === 0);
     const primer = n => divisors(n).length === 2;
     const quadrat = n => Number.isInteger(Math.sqrt(n));
-    /** de: a qui s'aplica. rodo: la norma també té sentit per al cercle. ks: valors possibles del paràmetre. trampa: nombres que enganyen. */
+    /** de: a qui s'aplica. fora: figures que no surten amb aquesta norma, perquè el cas és discutible (el cercle no té costats; la fletxa té un angle de més de 180°, que no és obtús). ks: valors possibles del paràmetre. trampa: nombres que enganyen. */
     const NORMES = {
-        quadrilaters: { de: 'figures', rodo: true, test: p => p.n === 4 },
-        rectangles: { de: 'figures', rodo: true, test: p => p.n === 4 && p.rectes === 4 },
-        rombes: { de: 'figures', rodo: true, test: p => p.n === 4 && p.costatsIguals },
-        quadrats: { de: 'figures', rodo: true, test: p => p.n === 4 && p.rectes === 4 && p.costatsIguals },
-        paralelograms: { de: 'figures', rodo: true, test: p => p.n === 4 && p.paral === 2 },
-        isosceles: { de: 'figures', rodo: false, test: p => p.n === 3 && p.parella },
-        regulars: { de: 'figures', rodo: true, test: p => p.n > 2 && p.costatsIguals && p.anglesIguals },
-        algunRecte: { de: 'figures', rodo: true, test: p => p.rectes > 0 },
-        costatsIguals: { de: 'figures', rodo: false, test: p => p.costatsIguals },
-        algunParalel: { de: 'figures', rodo: true, test: p => p.paral > 0 },
-        algunEix: { de: 'figures', rodo: true, test: p => p.eixos > 0 },
-        capObtus: { de: 'figures', rodo: false, test: p => !p.obtus },
-        capParalelogram: { de: 'figures', rodo: true, test: p => !(p.n === 4 && p.paral === 2) },
-        siQuatreRecte: { de: 'figures', rodo: true, test: p => p.n !== 4 || p.rectes > 0 },
-        siCostatsAngles: { de: 'figures', rodo: false, test: p => !p.costatsIguals || p.anglesIguals },
-        quatreORecte: { de: 'figures', rodo: true, test: p => p.n === 4 || p.rectes > 0 },
+        quadrilaters: { de: 'figures', test: p => p.n === 4 },
+        rectangles: { de: 'figures', test: p => p.n === 4 && p.rectes === 4 },
+        rombes: { de: 'figures', test: p => p.n === 4 && p.costatsIguals },
+        quadrats: { de: 'figures', test: p => p.n === 4 && p.rectes === 4 && p.costatsIguals },
+        paralelograms: { de: 'figures', test: p => p.n === 4 && p.paral === 2 },
+        isosceles: { de: 'figures', fora: ['cercle'], test: p => p.n === 3 && p.parella },
+        regulars: { de: 'figures', test: p => p.n > 2 && p.costatsIguals && p.anglesIguals },
+        algunRecte: { de: 'figures', test: p => p.rectes > 0 },
+        costatsIguals: { de: 'figures', fora: ['cercle'], test: p => p.costatsIguals },
+        algunParalel: { de: 'figures', test: p => p.paral > 0 },
+        algunEix: { de: 'figures', test: p => p.eixos > 0 },
+        capObtus: { de: 'figures', fora: ['cercle', 'fletxa'], test: p => !p.obtus },
+        capParalelogram: { de: 'figures', test: p => !(p.n === 4 && p.paral === 2) },
+        siQuatreRecte: { de: 'figures', test: p => p.n !== 4 || p.rectes > 0 },
+        siCostatsAngles: { de: 'figures', fora: ['cercle'], test: p => !p.costatsIguals || p.anglesIguals },
+        quatreORecte: { de: 'figures', test: p => p.n === 4 || p.rectes > 0 },
         primers: { de: 'nombres', test: primer, trampa: n => n === 1 || (n % 2 && !primer(n) && n % 5) },
         multiples: {
             de: 'nombres',
@@ -227,12 +227,13 @@
         tresDivisors: { de: 'nombres', test: n => divisors(n).length === 3, trampa: n => quadrat(n) || primer(n) },
     };
     const MAXIM = 100;
+    const serveix = (norma, figura) => !(NORMES[norma].fora || []).includes(figura);
     const compleix = (norma, qui) => NORMES[norma.id].test(typeof qui === 'number' ? qui : FIG[qui], norma.k);
     const entra = (normes, qui) => normes.every(x => compleix(x, qui));
     const poblacio = (de, normes) =>
         de === 'nombres'
             ? Array.from({ length: MAXIM }, (_, i) => i + 1)
-            : Object.keys(FIGURES).filter(id => id !== 'cercle' || normes.every(x => NORMES[x.id].rodo));
+            : Object.keys(FIGURES).filter(id => normes.every(x => serveix(x.id, id)));
     /** Un bon grup de normes: hi ha gent que entra i gent que no, i cap norma no sobra. */
     function bones(de, normes) {
         const P = poblacio(de, normes),
@@ -306,6 +307,7 @@
         FIGURES,
         FIG,
         NORMES,
+        serveix,
         propietats,
         divisors,
         primer,

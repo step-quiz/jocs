@@ -4,7 +4,7 @@
  * FITXER: js/ui/textos.js
  * ROL: Tots els textos que es veuen, menys els de la portada que ja són a
  *      index.html i els de les figures d'«Avui no entres» (textos-porta.js).
- *      ESBORRANY: l'usuari encara els ha de revisar frase per frase.
+ *      Revisats per l'usuari frase per frase el 2026-12-26: una frase nova o canviada li ha de tornar a passar.
  * ARQUITECTURA: Textos[joc][clau] és un text o una funció que hi posa els nombres,
  *      que ja arriben escrits (1.250, 49,7) si poden tenir decimals o milers.
  *      Cada frase té la seva clau: un missatge llarg s'ajunta a la pantalla.
@@ -72,7 +72,7 @@
             frase: 'Parteix la figura per la meitat. O fes que ho sembli.',
             escena: 'Una figura sobre una quadrícula de punts, per tallar amb una recta',
             figura: (i, n) => `Figura ${i} de ${n}`,
-            inici: 'Arrossega per marcar un tall que deixi dos trossos amb la mateixa àrea. Abans de tallar, pots moure’n els extrems.',
+            inici: 'Arrossega i fes un tall que deixi dos trossos amb la mateixa àrea. Abans de tallar, pots moure’n els extrems.',
             segueix: 'Fes dos trossos amb la mateixa àrea.',
             dues: 'Un sol tall ha de partir totes dues figures per la meitat.',
             exacte: 'Tall exacte!',
@@ -83,14 +83,14 @@
             final: (p, m) => `Partida acabada: ${punts(p)} de ${m}.`,
             /* equips */
             torn2: (qui, El) => `${qui}, talla. ${El} triarà primer.`,
-            torn2Per: 'Per tant, et convé que els dos trossos siguin iguals.',
+            torn2Per: 'Per tant, et convé que els dos trossos tinguin la mateixa àrea.',
             torn3: qui => `${qui}, fes el primer tall. Triaràs en últim lloc.`,
             torn3Segon: qui => `${qui}, parteix un dels dos trossos.`,
             tria: qui => `${qui}, tria un tros.`,
-            mateix: 'Tall exacte: tots dos trossos fan el mateix.',
+            mateix: 'Tall exacte: tots dos trossos tenen la mateixa àrea.',
             petit: El => `Era l’altre! ${El} s’ha quedat el tros petit.`,
             gran: el => `Ben triat: ${el} s’endú el tros gran.`,
-            tres: al => `El tros gran és per ${al}. Tres trossos iguals farien 33,3.`,
+            tres: al => `El tros gran és per ${al}. Amb tres trossos iguals, cadascú hauria fet 33,3 punts.`,
             /* botons */
             talla: 'Talla',
             pista: 'Una pista',
@@ -99,26 +99,28 @@
             tornaHi: n => `Torna-hi (${n === 1 ? 'queda 1 tall' : `queden ${n} talls`})`,
             ensenya: 'Ensenya’m un tall exacte',
             pistes: {
-                paral: 'Tots els talls exactes passen pel mateix punt. Quin és?',
-                triangle: 'Prova de fer que el tall passi per un dels vèrtexs.',
-                trapezi: 'Fixa’t en les dues bases, i en el punt mitjà de cada una.',
+                paral: 'Tots els talls exactes passen pel mateix punt: el centre. És on es tallen les dues diagonals.',
+                triangle:
+                    'Fes que el tall passi per un vèrtex: així els dos trossos són triangles amb la mateixa altura.',
+                trapezi:
+                    'Fes que el tall vagi d’una base a l’altra: així els dos trossos són trapezis amb la mateixa altura.',
                 peces: 'La figura són dos rectangles enganxats. Busca un tall que els parteixi tots dos per la meitat.',
                 forat: 'Busca un tall que parteixi per la meitat el rectangle i també el forat.',
-                zeta: 'Si gires la figura mitja volta, queda igual. Quin punt no es mou?',
-                dues: 'Cada figura té el seu centre.',
-                lliure: 'Aquí no hi ha cap drecera: calcula l’àrea amb els punts del tauler.',
+                zeta: 'Si gires la figura mitja volta, queda igual. L’únic punt que no es mou és el centre, i tots els talls exactes hi passen.',
+                dues: 'Cada una d’aquestes figures té un centre, i tots els talls que hi passen la parteixen per la meitat.',
+                lliure: 'Calcula l’àrea de la figura amb la quadrícula de punts, i busca un tall que en deixi la meitat a cada banda.',
             },
             perques: {
                 paral: 'Qualsevol recta que passi pel centre d’un paral·lelogram el parteix en dos trossos iguals.',
                 triangle:
-                    'La recta que va d’un vèrtex al punt mitjà del costat oposat deixa dos triangles amb la mateixa base i la mateixa altura.',
+                    'La recta que va d’un vèrtex al punt mitjà del costat oposat deixa dos triangles amb la mateixa base i la mateixa altura. Per tant, tenen la mateixa àrea.',
                 trapezi:
-                    'La recta que uneix els punts mitjans de les bases deixa dos trapezis amb les bases iguals i la mateixa altura.',
+                    'La recta que uneix els punts mitjans de les bases deixa dos trapezis amb les mateixes bases i la mateixa altura. Per tant, tenen la mateixa àrea.',
                 peces: 'La recta que passa pels centres dels dos rectangles els parteix tots dos per la meitat.',
                 forat: 'La recta que passa pel centre del rectangle i pel centre del forat els parteix tots dos per la meitat.',
-                zeta: 'La figura té centre de simetria. Qualsevol recta que hi passi la parteix en dos trossos iguals.',
+                zeta: 'La figura té centre de simetria. Qualsevol recta que hi passi la parteix en dues parts iguals.',
                 dues: 'Només hi ha una recta que passa pels dos centres, i parteix totes dues figures per la meitat.',
-                lliure: 'En cada direcció hi ha un únic tall exacte, i aquí s’ha de calcular.',
+                lliure: 'En cada direcció hi ha un únic tall exacte. En aquesta figura, s’ha de calcular.',
             },
         },
 
@@ -136,15 +138,15 @@
             primerPes: 'Primer tria un dels pesos de sota.',
             cau: (esq, dre, L) =>
                 `Ha caigut! A l’esquerra hi ha ${punts(esq)} i a la dreta n’hi ha ${dre}, i la barra només aguanta una diferència de ${L}.`,
-            dreta: 'No ha caigut i ja no queden pesos.',
+            dreta: 'La barra ha aguantat, i ja no queden pesos.',
             perds: p => (p === 1 ? 'Perds el teu punt.' : `Perds els teus ${p} punts.`),
             perd: (Qui, p) => (p === 1 ? `${Qui} perd el seu punt.` : `${Qui} perd els seus ${p} punts.`),
             laMaquina: 'La màquina',
             guanyes: (a, b) => `Has guanyat ${a} a ${b}.`,
-            millor: 'A la pròxima partida jugarà millor.',
+            millor: 'A la pròxima partida, la màquina jugarà millor.',
             sostre: 'La màquina no sap jugar millor.',
             guanyaMaquina: (a, b) => `Guanya la màquina, ${a} a ${b}.`,
-            pitjor: 'A la pròxima partida jugarà una mica pitjor.',
+            pitjor: 'A la pròxima partida, la màquina jugarà una mica pitjor.',
             tu: 'Tu',
             maquina: 'Màquina',
             nivell: n => `nivell ${n}`,
@@ -153,13 +155,13 @@
 
         forat: {
             nom: 'El forat',
-            frase: 'Gira la peça perquè passi per la paret. La paret no espera gaire.',
+            frase: 'Gira la peça perquè passi pel forat. A cada gir, la paret s’acosta.',
             escena: 'Una peça de cubs davant d’una paret amb un forat',
             paret: (i, n) => `Paret ${i} de ${n}`,
-            inici: 'Gira la peça perquè passi pel forat. Cada gir acosta la paret un pas.',
-            val: n => `Es pot fer amb ${girs(n)}, i val 100 punts; per cada gir de més, en perds 25.`,
-            valJust: n => `Es pot fer amb ${girs(n)}, i val 100 punts; no en tens cap de més.`,
-            equip: 'Cadascú pot tocar només el seu eix.',
+            inici: 'Gira la peça perquè passi pel forat. Cada jugada t’acosta un pas a la paret.',
+            val: n => `Es pot fer amb ${girs(n)}. Així val 100 punts, i per cada gir de més en perds 25.`,
+            valJust: n => `Es pot fer amb ${girs(n)}, i no en tens cap de més.`,
+            equip: 'Cada persona només pot tocar els seus botons.',
             queden: n =>
                 n === 1
                     ? 'Et queda 1 gir abans que arribi la paret.'
@@ -168,8 +170,8 @@
             passa: (p, n) => `Ha passat: ${p} punts. Amb ${n === 1 ? 'un gir' : `${n} girs`} menys, en valia 100.`,
             xoca: n =>
                 n === 1
-                    ? 'No hi passa: hi ha 1 quadre que xoca amb la paret.'
-                    : `No hi passa: hi ha ${n} quadres que xoquen amb la paret.`,
+                    ? 'No hi passa, perquè 1 quadre de la peça xoca amb la paret.'
+                    : `No hi passa, perquè ${n} quadres de la peça xoquen amb la paret.`,
             total: p => `Has fet ${punts(p)}.`,
             ve: 'Que vingui!',
             seguent: 'Paret següent',
@@ -208,9 +210,9 @@
             nitDe: (i, n) => `Nit ${i} de ${n}`,
             errors: 'Errors',
             errorsDe: (e, n) => `Errors: ${e} de ${n}`,
-            inici: 'Qui compleixi totes les normes, entra. Tot el que et diuen és cert, però no sempre n’hi ha prou.',
-            iniciEquip: 'Cadascú diu si la seva norma es compleix. Heu d’encertar-les totes.',
-            marques: 'Les ratlletes marquen costats iguals, i els quadradets, angles rectes.',
+            inici: 'Deixa passar només qui compleixi totes les normes. Tot el que et diuen és cert, però de vegades cal complir més propietats.',
+            iniciEquip: 'Cada persona vigila una norma i diu si es compleix. Heu d’encertar-les totes.',
+            marques: 'Els costats amb la mateixa marca són iguals. Un quadrat petit en un vèrtex marca un angle recte.',
             nit: 'Una altra nit.',
             nitNorma: 'Una altra nit, i una norma més.',
             entra: 'Endavant.',
@@ -245,7 +247,7 @@
             toca: qui => `${qui}, et toca.`,
             resten: (p, c) =>
                 `${p + c === 1 ? 'Et queda' : 'Et queden'} ${[p && plecs(p), c && cops(c)].filter(Boolean).join(' i ')}.`,
-            fet: 'Ja ho tens tot fet. Desplega el paper.',
+            fet: 'Ja no et queda cap cop de punxó. Desplega el paper.',
             ordre: 'Primer plega i després forada. Per tornar a plegar, comença de nou.',
             massa: c => `Ja has fet ${cops(c)}. Per treure un forat, torna’l a tocar.`,
             be: (c, p, n) => `Fet! ${cops(c)} i ${plecs(p)} han fet ${forats(n)}.`,

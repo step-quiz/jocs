@@ -316,12 +316,12 @@ suite('Avui no entres');
         quatreORecte: Q4 + ' rectangleIsosceles rectangleEscale',
     });
     for (const [id, v] of Object.entries(V)) {
-        const o = TOTS.filter(x => (D.NORMES[id].rodo || x !== 'cercle') && D.compleix({ id }, x))
+        const o = TOTS.filter(x => D.serveix(id, x) && D.compleix({ id }, x))
                 .sort()
                 .join(' '),
             esp = v
                 .split(' ')
-                .filter(x => D.NORMES[id].rodo || x !== 'cercle')
+                .filter(x => D.serveix(id, x))
                 .sort()
                 .join(' ');
         ok('norma ' + id, o === esp, `\n    surt ${o}\n    toca ${esp}`);
@@ -346,7 +346,10 @@ suite('Avui no entres');
     const pr = [
         [/diagonals són iguals/, i => dg(i).ig],
         [/diagonals són perpendiculars/, i => dg(i).perp],
-        [/quatre angles rectes|angles fan 90°|angles són (rectes|els de sempre)/, i => q[i].rectes === 4],
+        [
+            /quatre angles rectes|angles fan 90°|angles (són|continuen sent) (rectes|els de sempre)/,
+            i => q[i].rectes === 4,
+        ],
         [/quatre costats iguals/, i => q[i].n === 4 && q[i].costatsIguals],
         [/tres costats iguals/, i => q[i].n === 3 && q[i].costatsIguals],
         [/sis costats iguals/, i => q[i].n === 6 && q[i].costatsIguals],
@@ -439,12 +442,111 @@ suite('Avui no entres');
     for (const [id, N] of Object.entries(D.NORMES))
         for (const k of N.ks || [undefined])
             for (const x of N.de === 'figures'
-                ? TOTS.filter(i => N.rodo || i !== 'cercle')
+                ? TOTS.filter(i => D.serveix(id, i))
                 : Array.from({ length: 100 }, (_, i) => i + 1)) {
                 const z = { id, k };
                 mira(D.compleix(z, x) ? X.si(z, x) : X.no(z, x), x);
             }
     ok('tots els perquès estan ben escrits', txt);
+    /* Els perquès són certs: cada afirmació es reconeix pel text i es comprova amb la geometria. */
+    const NUM = { un: 1, dos: 2, tres: 3, quatre: 4, cinc: 5, sis: 6 };
+    const t = '(?:té|tinc)',
+        si_ = '(?<!no )' + t + ' ',
+        no_ = 'no ' + t + ' ';
+    const AF = [
+        [si_ + 'quatre costats', f => f.n === 4],
+        [no_ + 'quatre costats', f => f.n !== 4],
+        [no_ + 'cap costat|no és un polígon', f => f.n === 0],
+        [no_ + 'cap angle recte|ni cap angle recte', f => f.rectes === 0],
+        ['només té dos angles rectes', f => f.rectes === 2],
+        [si_ + 'els quatre angles rectes|costats iguals i els quatre angles rectes', f => f.rectes === 4],
+        ['ni els quatre angles rectes', f => f.rectes !== 4],
+        [si_ + 'els quatre costats iguals', f => f.n === 4 && f.costatsIguals],
+        [no_ + 'els quatre costats iguals', f => f.n === 4 && !f.costatsIguals],
+        [si_ + 'tots els costats iguals', f => f.n > 0 && f.costatsIguals],
+        [no_ + 'tots els costats iguals', f => f.n > 0 && !f.costatsIguals],
+        [no_ + 'tots els angles iguals|ni tots els angles iguals', f => f.n > 0 && !f.anglesIguals],
+        [si_ + 'tots els angles iguals|iguals i tots els angles iguals', f => f.n > 0 && f.anglesIguals],
+        ['només té una parella de costats|' + si_ + 'una parella de costats', f => f.paral === 1],
+        [si_ + 'més d’una parella', f => f.paral > 1],
+        [no_ + 'cap parella de costats|' + no_ + 'dos costats paral', f => f.n > 0 && f.paral === 0],
+        [si_ + 'els costats paral·lels dos a dos', f => f.n === 4 && f.paral === 2],
+        [no_ + 'els costats paral·lels dos a dos', f => f.n === 4 && f.paral !== 2],
+        ['(?<!no )(?:soc|és) un paral·lelogram', f => f.n === 4 && f.paral === 2],
+        ['no soc un paral·lelogram', f => !(f.n === 4 && f.paral === 2)],
+        ['soc un rectangle', f => f.n === 4 && f.rectes === 4],
+        ['soc un rombe', f => f.n === 4 && f.costatsIguals],
+        ['soc un quadrat', f => f.n === 4 && f.rectes === 4 && f.costatsIguals],
+        [si_ + 'dos costats iguals', f => f.parella],
+        [no_ + 'dos costats iguals', f => !f.parella],
+        ['el tercer també ho és', f => f.n === 3 && f.costatsIguals],
+        ['no és un triangle', f => f.n !== 3],
+        [no_ + 'cap eix de simetria', f => f.eixos === 0],
+        [si_ + 'centre de simetria', f => f.centre],
+        [si_ + 'infinits eixos', f => f.eixos === Infinity],
+        [si_ + 'algun angle de més de 90°', f => f.obtus],
+        [no_ + 'cap angle de més de 90°', f => f.n > 0 && f.angles.every(x => x < 90 + 1e-6)],
+        ['algun angle recte', f => f.rectes > 0],
+        ['totes dues condicions', f => f.n === 4 && f.rectes > 0],
+        ['un vèrtex em queda cap endins', f => f.angles.some(x => x > 180)],
+    ].map(([re, g]) => [new RegExp(re, 'i'), g]);
+    let quants = 0;
+    const dubtosos = [];
+    for (const [id, N] of Object.entries(D.NORMES).filter(([, N]) => N.de === 'figures'))
+        for (const x of TOTS.filter(i => D.serveix(id, i))) {
+            const f = D.FIG[x],
+                frase = D.compleix({ id }, x) ? X.si({ id }, x) : X.no({ id }, x),
+                m = AF.filter(([re]) => re.test(frase)),
+                comptats = [
+                    ...frase.matchAll(
+                        /(?<!només )(?:Tinc) (un|dos|tres|quatre|cinc|sis) (eix(?:os)?|angles? rectes?)/g
+                    ),
+                ];
+            quants++;
+            if (
+                !(m.length || comptats.length) ||
+                !m.every(([, g]) => g(f)) ||
+                !comptats.every(c => NUM[c[1]] === (c[2][0] === 'e' ? f.eixos : f.rectes))
+            )
+                dubtosos.push(`${id}/${x}: ${frase}`);
+        }
+    ok(`${quants} perquès de figures, tots certs`, !dubtosos.length, dubtosos.slice(0, 6).join(' | '));
+    const llistat = z => z.split(/, | i /).join();
+    const AN = [
+        [/divideixes per (\d+),? el residu és (\d+)/, (n, k, r) => n % k === +r],
+        [/^Si divideixes (\d+) per (\d+), el residu és (\d+)/, (n, k, m, r) => +m === n && k % n === +r],
+        [
+            /^Entre el (\d+) i el (\d+) no hi ha/,
+            (n, a, b) => a < n && n < b && Math.sqrt(a) + 1 === Math.sqrt(b) && Number.isInteger(Math.sqrt(a)),
+        ],
+        [/^Té (\d+) divisors/, (n, k) => D.divisors(n).length === +k],
+        [/^Té \d+ divisors: (.+)\.$/, (n, z) => llistat(z) === D.divisors(n).join()],
+        [/^Els meus divisors són (.+)\.$/, (n, z) => llistat(z) === D.divisors(n).join()],
+        [/^No és múltiple de 2 ni de 3/, n => n % 2 && n % 3],
+        [/^No és múltiple de 2\.|^No soc parell/, n => n % 2 === 1],
+        [/^Només tinc dos divisors/, n => D.divisors(n).length === 2],
+        [/únic nombre primer que és parell/, n => n === 2],
+        [/^Només té un divisor|^El nombre 1 no és primer/, n => n === 1],
+        [/no és divisible per 4/, n => n % 4 !== 0],
+        [/^Soc múltiple de tots dos/, n => n % 6 === 0],
+        [/^Soc múltiple de (\d)/, (n, k) => n % k === 0 && n % 6],
+        [/^És més gran que (\d+)/, (n, k) => n > k],
+        [/^(?:És|Soc) parell/, n => n % 2 === 0],
+        [/(?:Soc|soc|És) (\d+) · (\d+)/, (n, a, b) => a * b === n],
+        [/^(\d+) és (\d+) · (\d+)/, (n, k, a, b) => +a === n && a * b === +k],
+    ];
+    const mals = [];
+    quants = 0;
+    for (const [id, N] of Object.entries(D.NORMES).filter(([, N]) => N.de === 'nombres'))
+        for (const k of N.ks || [undefined])
+            for (let n = 1; n <= 100; n++) {
+                const z = { id, k },
+                    frase = D.compleix(z, n) ? X.si(z, n) : X.no(z, n),
+                    m = AN.map(([re, g]) => [frase.match(re), g]).filter(([c]) => c);
+                quants++;
+                if (!m.length || !m.every(([c, g]) => g(n, ...c.slice(1)))) mals.push(`${id} ${k} ${n}: ${frase}`);
+            }
+    ok(`${quants} perquès de nombres, tots certs`, !mals.length, mals.slice(0, 6).join(' | '));
     console.log('   el perquè més llarg té', llarg, 'paraules');
     const d = Base.dau('porta');
     let n = 0,

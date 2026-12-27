@@ -152,8 +152,10 @@
         }
         return { n, c: (a + b) / 2 };
     }
+    /* per sota d'això, la desviació és només l'error de l'aritmètica de coma flotant */
+    const EXACTE = 1e-6;
     /** 100 punts pel tall exacte i 10 menys per cada unitat de desviació. Un tall que no és exacte mai no en fa 100. */
-    const punts = d => (d < 0.05 ? 100 : Math.max(0, Math.min(99, Math.round(100 - 10 * d))));
+    const punts = d => (d < EXACTE ? 100 : Math.max(0, Math.min(99, Math.round(100 - 10 * d))));
 
     const rect = (x, y, w, h) => [
         [x, y],
@@ -385,6 +387,7 @@
         recta,
         talla,
         exacta,
+        EXACTE,
         punts,
         figura,
         delDia,

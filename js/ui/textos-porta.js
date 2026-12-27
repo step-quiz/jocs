@@ -6,7 +6,7 @@
  *      nombres, i el perquè de cada decisió.
  *      Tot el que diuen és cert, però no sempre n'hi ha prou per entrar: aquesta és
  *      la gràcia del joc. tests/motors.test.js ho comprova, una frase rere l'altra.
- *      ESBORRANY: l'usuari els ha de revisar frase per frase.
+ *      Revisats per l'usuari frase per frase el 2026-12-26: una frase nova o canviada li ha de tornar a passar.
  * ARQUITECTURA: NORMA[id](k) és el rètol; SI[id](q, k), el que diu en primera persona
  *      qui compleix la norma; NO[id](q, k), per què algú no la compleix. q són les
  *      propietats de la figura o el nombre.
@@ -51,7 +51,7 @@
     const SI = {
         quadrilaters: q =>
             q.id === 'fletxa'
-                ? 'Tinc quatre costats, encara que un vèrtex em vagi cap endins.'
+                ? 'Tinc quatre costats, encara que un vèrtex em queda cap endins.'
                 : 'Tinc quatre costats, i no cal res més.',
         rectangles: q =>
             `${canto(q)} els quatre angles rectes. Per tant, soc un rectangle${q.costatsIguals ? ', i a més soc un quadrat' : ''}.`,
@@ -61,7 +61,7 @@
         paralelograms: () => 'Tinc els costats paral·lels dos a dos. Per tant, soc un paral·lelogram.',
         isosceles: q =>
             q.costatsIguals
-                ? 'Tinc dos costats iguals. El tercer també ho és, i això no em fa fora.'
+                ? 'Tinc dos costats iguals. El tercer també ho és, i això no em deixa fora.'
                 : 'Tinc dos costats iguals.',
         regulars: () => 'Tinc tots els costats iguals i tots els angles iguals.',
         algunRecte: q =>
@@ -72,7 +72,7 @@
         algunParalel: q =>
             q.paral > 1
                 ? 'Tinc més d’una parella de costats paral·lels, i amb una n’hi ha prou.'
-                : 'Tinc una parella de costats paral·lels, i amb una n’hi ha prou.',
+                : 'Tinc una parella de costats paral·lels, i amb això n’hi ha prou.',
         algunEix: q =>
             q.eixos === Infinity
                 ? 'Tinc infinits eixos de simetria.'
@@ -100,8 +100,8 @@
                   : 'Tinc un angle recte, i amb això n’hi ha prou.',
         primers: n =>
             n === 2
-                ? 'Només tinc dos divisors: l’1 i jo. Soc l’únic nombre primer que és parell.'
-                : 'Només tinc dos divisors: l’1 i jo.',
+                ? 'Només tinc dos divisors: l’1 i jo mateix. Soc l’únic nombre primer que és parell.'
+                : 'Només tinc dos divisors: l’1 i jo mateix.',
         multiples: (n, k) => `Soc ${k} · ${n / k}.`,
         quadratsPerfectes: n => `Soc ${Math.sqrt(n)} · ${Math.sqrt(n)}.`,
         divisors: (n, k) => `${k} és ${n} · ${k / n}. Per tant, soc un divisor de ${k}.`,
@@ -109,7 +109,7 @@
         siParellQuatre: n =>
             n % 2
                 ? 'No soc parell. Per tant, la norma no em demana res.'
-                : `Soc parell i també múltiple de 4: soc 4 · ${n / 4}.`,
+                : `Soc parell i també soc múltiple de 4: soc 4 · ${n / 4}.`,
         dosOTres: n =>
             n % 6 === 0
                 ? 'Soc múltiple de tots dos, i amb un n’hi ha prou.'
@@ -122,14 +122,14 @@
         quadrilaters: q => (q.n ? 'No té quatre costats.' : 'No té cap costat.'),
         rectangles: q =>
             q.n !== 4
-                ? 'Un rectangle té quatre costats.'
+                ? 'No té quatre costats, i un rectangle sí.'
                 : q.rectes
                   ? 'Només té dos angles rectes, i un rectangle en té quatre.'
                   : 'No té cap angle recte, i un rectangle en té quatre.',
-        rombes: q => (q.n !== 4 ? 'Un rombe té quatre costats.' : 'No té els quatre costats iguals.'),
+        rombes: q => (q.n !== 4 ? 'No té quatre costats, i un rombe sí.' : 'No té els quatre costats iguals.'),
         quadrats: q =>
             q.n !== 4
-                ? 'Un quadrat té quatre costats.'
+                ? 'No té quatre costats, i un quadrat sí.'
                 : q.costatsIguals
                   ? 'Té els quatre costats iguals, però no té cap angle recte.'
                   : q.rectes === 4
@@ -137,7 +137,7 @@
                     : 'No té els quatre costats iguals ni els quatre angles rectes.',
         paralelograms: q =>
             q.n !== 4
-                ? 'Un paral·lelogram té quatre costats.'
+                ? 'No té quatre costats, i un paral·lelogram sí.'
                 : q.paral
                   ? 'Només té una parella de costats paral·lels, i en calen dues.'
                   : 'No té cap parella de costats paral·lels.',
@@ -163,7 +163,7 @@
         siCostatsAngles: () => 'Té tots els costats iguals, però no té tots els angles iguals.',
         quatreORecte: () => 'No té quatre costats ni cap angle recte.',
         primers: n => {
-            if (n === 1) return 'Només té un divisor, i un nombre primer en té exactament dos.';
+            if (n === 1) return 'El nombre 1 no és primer ni compost.';
             const a = M.divisors(n)[1];
             return `És ${a} · ${n / a}. Per tant, no és primer.`;
         },
@@ -172,9 +172,12 @@
             const a = Math.floor(Math.sqrt(n));
             return `Entre el ${a * a} i el ${(a + 1) ** 2} no hi ha cap quadrat perfecte.`;
         },
-        divisors: (n, k) => (n > k ? `És més gran que ${k}.` : `Si divideixes ${k} per ${n}, el residu és ${k % n}.`),
+        divisors: (n, k) =>
+            n > k
+                ? `És més gran que ${k}. Per tant, no en pot ser divisor.`
+                : `Si divideixes ${k} per ${n}, el residu és ${k % n}.`,
         capMultiple: (n, k) => `És ${k} · ${n / k}. Per tant, és múltiple de ${k}.`,
-        siParellQuatre: n => `És parell, però si el divideixes per 4 el residu és ${n % 4}.`,
+        siParellQuatre: () => 'És parell, però no és divisible per 4.',
         dosOTres: () => 'No és múltiple de 2 ni de 3.',
         parellNoQuatre: n => (n % 2 ? 'No és múltiple de 2.' : `És 4 · ${n / 4}. Per tant, és múltiple de 4.`),
         tresDivisors: n => {
@@ -195,7 +198,10 @@
         ],
         quadratCanto: ['Avui vaig de cantó, i què?', 'M’han girat, però els meus angles són els de sempre.'],
         rectangle: ['Tots els meus angles fan 90°.', 'Les meves dues diagonals són iguals.'],
-        rectangleInclinat: ['Vaig de costat, però els meus angles són rectes.', 'Les meves dues diagonals són iguals.'],
+        rectangleInclinat: [
+            'M’han girat, però els meus angles continuen sent rectes.',
+            'Les meves dues diagonals són iguals.',
+        ],
         rombe: ['Tinc els quatre costats iguals.', 'Les meves diagonals són perpendiculars.'],
         romboide: ['Tinc els costats paral·lels dos a dos.', 'Els meus angles oposats són iguals.'],
         trapeziIsosceles: ['Les meves dues diagonals són iguals.', 'Tinc dos costats paral·lels.'],
@@ -219,7 +225,7 @@
     /** El que diu un nombre. Sempre és cert, i de vegades no té res a veure amb la norma. */
     function diuNombre(n) {
         const o = [];
-        if (n === 1) return ['Soc divisor de tots els nombres.', 'Soc igual al meu quadrat.'];
+        if (n === 1) return ['Soc divisor de tots els nombres naturals.', 'Soc igual al meu quadrat.'];
         if (n === 2) return ['Soc parell, i què?', 'Soc el doble de l’1.'];
         o.push(n % 2 ? 'Soc senar.' : 'Soc parell.');
         if (n > 10 && [3, 6, 9].includes(n % 10)) o.push(`Acabo en ${n % 10}.`, `Acabo en ${n % 10}.`);

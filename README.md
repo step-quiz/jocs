@@ -3,7 +3,7 @@
 Static site (`jocs.step-quiz.net`): six maths games for ESO, for one person or for teams of two or three on the same screen. Points, no clock, and a daily
 challenge that is the same for everybody. Catalan UI.
 
-**Status: the six games are complete and approved by the user on 2026-12-26. The texts are drafts.** What is left: `docs/STATE.md`.
+**Status: online since 2026-12-26. The user approved the six games and reviewed every text that day.** What is left: `docs/STATE.md`.
 
 | Game | Route | In one line | Skill |
 |---|---|---|---|

@@ -125,6 +125,8 @@
         else if (fase === 'fi') J.accions(J.boto(Textos.comu.altra, () => comenca(mode), { class: 'ple' }));
         else J.accions();
     }
+    /** Decimals perquè una desviació molt petita no sembli un tall exacte: 49,97 i no 50,0. */
+    const decimals = d => (d < M.EXACTE ? 1 : Math.max(1, Math.ceil(-Math.log10(d))));
     const pista = () => J.diu(T.pistes[fig.familia]);
     function diuInici() {
         const nom = J.EQUIPS[qui].nom,
@@ -242,7 +244,7 @@
                         () => {
                             const dv = tall.d,
                                 p = M.punts(dv),
-                                exacte = dv < 0.05;
+                                exacte = dv < M.EXACTE;
                             if (!exacte && fig.parts.length === 1) exactes.push(M.exacta(fig, tall.r.n));
                             else if (!exacte && mode === 'dia') exactes.push(M.recta(...fig.claus));
                             fase = 'fet';
@@ -250,7 +252,9 @@
                             const c = [E.W / 2, E.H * 0.2],
                                 guany = mode === 'dia' ? p : Math.max(0, p - millor);
                             if (guany) E.vola('+' + guany, c[0], c[1], '#fff', FOSC, 38);
-                            const diu = exacte ? [T.exacte] : [dv < 1 && T.gairebe, T.desviat(J.num(dv, 1), p)];
+                            const diu = exacte
+                                ? [T.exacte]
+                                : [dv < 1 && T.gairebe, T.desviat(J.num(dv, decimals(dv)), p)];
                             if (mode === 'dia') {
                                 punts += p;
                                 diu.push(T.perques[fig.familia]);
@@ -290,7 +294,7 @@
         if (mode === '2' && primer) {
             const jo = J.EQUIPS[1 - qui];
             t =
-                Math.abs(primer[0].pc - primer[1].pc) < 0.1
+                Math.abs(primer[0].pc - primer[1].pc) < M.EXACTE
                     ? T.mateix
                     : primer[0].amo === qui
                       ? T.petit(jo.El)
@@ -375,7 +379,8 @@
                 t.cares.forEach((q, j) => {
                     if (q.p.length < 3) return;
                     const [x, y] = aX([t.llocs[j][0] + t.off[0], t.llocs[j][1] + t.off[1]]),
-                        v = J.num(t.pcs && t.cares.length > 1 ? t.pcs[j] : t.pc, 1) + (sols() ? ' %' : '');
+                        pc = t.pcs && t.cares.length > 1 ? t.pcs[j] : t.pc,
+                        v = J.num(pc, mode === '3' ? 1 : decimals(Math.abs(pc - 50))) + (sols() ? ' %' : '');
                     J.lletra(g, mida, 800);
                     g.lineWidth = 6;
                     g.lineJoin = 'round';
